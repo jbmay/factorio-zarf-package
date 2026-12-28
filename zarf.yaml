@@ -2,7 +2,7 @@ kind: ZarfPackageConfig
 metadata:
   name: factorio
   description: Factorio with optional Dockerless local save import
-  version: 2.1.28-build.3
+  version: 2.1.28-build.4
 variables:
   - name: SAVE_PATH
     description: Optional absolute directory containing Factorio save ZIP files
