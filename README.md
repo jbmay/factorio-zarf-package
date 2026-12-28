@@ -67,10 +67,43 @@ sync behavior; it does not promise preservation of historical mod versions.
 Review mod compatibility before upgrading an existing save from 2.0 to 2.1.
 Keep a backup before allowing the upgraded server to save it.
 
+## Manage mods with an inline list
+
+To manage mods independently of the save's recorded list, set
+`factorio.mods.syncFromSave: false` and list Mod Portal names under
+`factorio.mods.portal`. Name-only entries download the latest compatible
+release; objects with a quoted `version` pin an exact release:
+
+```yaml
+factorio:
+  mods:
+    enabled: true
+    syncFromSave: false
+    portal:
+      - early-robots # Latest compatible release
+      - name: some-mod
+        version: "1.2.3" # Replace with a real mod and release
+  factorioServer:
+    update_mods_on_start: true
+```
+
+Merge these settings into your existing `deploy-values.local.yaml`, keeping
+account credentials and other deployment settings. Include required mod
+dependencies explicitly; the downloader does not resolve them automatically.
+An unavailable or incompatible pin fails instead of falling back to latest.
+With `update_mods_on_start: true`, startup updates skip pinned mods and update
+other enabled mods. Removing a version field allows that mod to update again.
+Removing a portal entry does not remove or disable an already installed mod.
+
+Save the active game before redeploying. When using saves already on the PVC,
+omit `SAVE_PATH`. Downloader configuration changes trigger a pod restart.
+Save synchronization remains a separate mode and requires
+`update_mods_on_start: false`.
+
 ## Build locally (optional)
 
 Run `maru run build` from this directory. The package downloads chart version
-`1.4.0` from `oci://ghcr.io/jbmay/helm-charts/factorio` and embeds it alongside
+`1.5.0` from `oci://ghcr.io/jbmay/helm-charts/factorio` and embeds it alongside
 the Factorio image. No sibling chart checkout is required. Artifacts go in
 ignored `build/`; remove them with `maru run clean`. No saves are included at
 build time.
@@ -81,9 +114,9 @@ Renovate updates the versioned Factorio image in both `zarf.yaml` and
 `helm-values.yaml` in one PR.
 
 Numeric image tags can include experimental Factorio releases: check upstream
-stable status and save, client, and mod compatibility before deploying an updated 
-version. Renovate also updates the game-version prefix in `zarf.yaml` and README
-package references, preserving the package's independent `build.N` suffix.
+stable status and save, client, and mod compatibility before deploying an updated
+version. Renovate also updates the package version in `zarf.yaml` and README
+package references, resetting the `build.N` suffix to `build.0`.
 If a package change leaves the game version unchanged, increment `build.N`
 manually; CI skips already-published versions.
 

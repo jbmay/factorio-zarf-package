@@ -19,7 +19,7 @@
     }
   ],
   "prBodyNotes": [
-    "Renovate updates the package game-version prefix and README references while preserving the package build.N suffix. If only an image build or TShock changes and the game version stays the same, manually increment package build.N and README package references before merging. Verify the Maru build; published package versions are not overwritten.",
+    "Renovate updates the package game version and README package references and resets the build.N suffix to build.0. If a package change keeps the same game version, manually increment package build.N and README package references before merging. Verify the Maru build; published package versions are not overwritten.",
     "Review Factorio save, client, and mod compatibility before deploying a new game version. Numeric image tags may include experimental releases; check upstream stable status before merging."
   ],
   "customManagers": [
@@ -41,25 +41,39 @@
     },
     {
       "customType": "regex",
-      "description": "Update the package game version while preserving its independent build.N suffix",
+      "description": "Update the package game version and reset build.N to build.0",
       "managerFilePatterns": [
         "/^zarf\\.yaml$/"
       ],
       "matchStrings": [
         "version:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)-build\\.\\d+"
       ],
+      "autoReplaceStringTemplate": "version: {{{newValue}}}-build.0",
       "depNameTemplate": "docker.io/factoriotools/factorio",
       "datasourceTemplate": "docker",
       "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
     },
     {
       "customType": "regex",
-      "description": "Keep README package versions aligned with the game version",
+      "description": "Update README package versions and reset build.N to build.0",
       "managerFilePatterns": [
         "/^README\\.md$/"
       ],
       "matchStrings": [
-        "(?<currentValue>\\d+\\.\\d+\\.\\d+)-build\\.\\d+",
+        "(?<currentValue>\\d+\\.\\d+\\.\\d+)-build\\.\\d+"
+      ],
+      "autoReplaceStringTemplate": "{{{newValue}}}-build.0",
+      "depNameTemplate": "docker.io/factoriotools/factorio",
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Keep README game version aligned with Factorio",
+      "managerFilePatterns": [
+        "/^README\\.md$/"
+      ],
+      "matchStrings": [
         "Packages Factorio `(?<currentValue>\\d+\\.\\d+\\.\\d+)`"
       ],
       "depNameTemplate": "docker.io/factoriotools/factorio",
